@@ -2,6 +2,8 @@ import requests
 import time
 import json
 
+from datetime import datetime, timedelta
+
 from secret_token import TOKEN
 
 server = "https://api.artifactsmmo.com"
@@ -12,17 +14,24 @@ headers = {
         "Authorization": f"Bearer {TOKEN}"
     }
 
-class Maguy():
-    def __init__(self):
+class Character():
+    def __init__(self, name):
+        self.name = name
+
         response = requests.get("https://api.artifactsmmo.com/my/characters?page=1&size=50", headers=headers)
-        
-        data = response.json()["data"][0]
+        data = None
+        for character in response.json()["data"]:
+            if character["name"] == self.name:
+                data = character
+        if data == None:
+            print(f"No character named {self.name}")
         
         self.map_id = data["map_id"]
         self.x = data["x"]
         self.y = data["y"]
 
         self.hp = data["hp"]
+        self.inventory_size = data["inventory_max_items"]
         self.inventory = data["inventory"]
 
     def get_number_of_inventory_item(self,item_code):
@@ -35,13 +44,31 @@ class Maguy():
         return count
 
     def gather_loop(self,gather_loc=(-1,0)):
-        move_url = f"{server}/my/{character}/action/move"
-        gather_url = f"{server}/my/{character}/action/gathering"
+        move_url = f"{server}/my/{self.name}/action/move"
+        gather_url = f"{server}/my/{self.name}/action/gathering"
+        bank_url = f"{server}/my/{self.name}/action/bank/deposit/item"
+        bank_loc = (4,1)
 
-        if (self.x,self.y) != gather_loc:
+        # print(f"fullness {self.get_inventory_fullness()}")
+
+        if self.get_inventory_fullness() > 90:
+            if (self.x,self.y) != bank_loc:
+                data = {
+                    "x":bank_loc[0],
+                    "y":bank_loc[1],
+                    }
+                print("Moving to bank")
+                response = requests.post(move_url,headers=headers, json=data)
+                self.update_short(response)
+            else:
+                print("Depositing all items")
+                items = [item for item in self.inventory if item["quantity"] != 0]
+                response = requests.post(bank_url,headers=headers, json=items)
+                self.update_short(response)
+        elif (self.x,self.y) != gather_loc:
             data = {
-                "x":fight_loc[0],
-                "y":fight_loc[1],
+                "x":gather_loc[0],
+                "y":gather_loc[1],
                 }
             print("Moving to gather point")
             response = requests.post(move_url,headers=headers, json=data)
@@ -49,36 +76,69 @@ class Maguy():
         else:
             print("Gathering")
             response = requests.post(gather_url,headers=headers)
+            self.update_short(response)
 
-        return response.json()["data"]["cooldown"]["remaining_seconds"]
+        return response.json()["data"]["cooldown"]["expiration"]
     
     def update_long(self, response):
-        print(json.dumps(response.json(),indent=6))
-        self.inventory = response.json()["data"]["characters"][0]["inventory"]
-        self.hp = response.json()["data"]["characters"][0]["hp"]
-        self.x = response.json()["data"]["characters"][0]["x"]
-        self.y = response.json()["data"]["characters"][0]["y"]
+        # print(json.dumps(response.json(),indent=6))
+        data = None
+        for character in response.json()["data"]:
+            if character["name"] == self.name:
+                data = character
+
+        self.inventory = data["inventory"]
+        self.inventory_size = data["inventory_max_items"]
+        self.hp = data["hp"]
+        self.x = data["x"]
+        self.y = data["y"]
         
     def update_short(self, response):
-        print(json.dumps(response.json(),indent=6))
-        self.inventory = response.json()["data"]["character"]["inventory"]
-        self.hp = response.json()["data"]["character"]["hp"]
-        self.x = response.json()["data"]["character"]["x"]
-        self.y = response.json()["data"]["character"]["y"]
+        # print(json.dumps(response.json(),indent=6))
+        data = response.json()["data"]["character"]
+        self.inventory = data["inventory"]
+        self.inventory_size = data["inventory_max_items"]
+        self.hp = data["hp"]
+        self.x = data["x"]
+        self.y = data["y"]
+
+    def get_inventory_fullness(self):
+        item_count = 0
+        for item in self.inventory:
+            item_count += item["quantity"]
+        
+        return round(item_count/self.inventory_size*100)
 
     def fight_cooking_loop(self):
         fight_loc = (0,1)
         cooking_loc = (1,1)
+        bank_loc = (4,1)
 
-        fight_url = f"{server}/my/{character}/action/fight"
-        rest_url = f"{server}/my/{character}/action/rest"
-        cook_chicken_url = f"{server}/my/{character}/action/crafting"
-        move_url = f"{server}/my/{character}/action/move"
-        use_url = f"{server}/my/{character}/action/use"
+        fight_url = f"{server}/my/{self.name}/action/fight"
+        rest_url = f"{server}/my/{self.name}/action/rest"
+        cook_chicken_url = f"{server}/my/{self.name}/action/crafting"
+        move_url = f"{server}/my/{self.name}/action/move"
+        use_url = f"{server}/my/{self.name}/action/use"
+        bank_url = f"{server}/my/{self.name}/action/bank/deposit/item"
 
         min_raw_chicken_to_cook = 10
 
-        if self.hp > 60:
+        if self.get_inventory_fullness() > 90:
+            if (self.x,self.y) != bank_loc:
+                data = {
+                    "x":bank_loc[0],
+                    "y":bank_loc[1],
+                    }
+                print("Moving to bank")
+                response = requests.post(move_url,headers=headers, json=data)
+                self.update_short(response)
+            else:
+                print("Depositing all items")
+                items = [item for item in self.inventory if item["quantity"] != 0]
+                response = requests.post(bank_url,headers=headers, json=items)
+                self.update_short(response)
+
+        elif self.hp > 60:
             if (self.x,self.y) != fight_loc:
                 data = {
                     "x":fight_loc[0],
@@ -112,7 +172,7 @@ class Maguy():
                 else:
                     data = {
                         "code":"cooked_chicken",
-                        "quantity":min_raw_chicken_to_cook
+                        "quantity":self.get_number_of_inventory_item("raw_chicken")
                     }
                     print("Cooking chicken")
                     response = requests.post(cook_chicken_url,headers=headers, json=data)
@@ -122,25 +182,55 @@ class Maguy():
                 response = requests.post(rest_url, headers=headers)
                 self.update_short(response)
     
-        return response.json()["data"]["cooldown"]["remaining_seconds"]
+        return response.json()["data"]["cooldown"]["expiration"]
 
         
         
 
         
 
+def parse_time(time_string):
+    date_object = datetime.strptime(time_string, "%Y-%m-%dT%H:%M:%S.%fZ")
+    date_object += timedelta(hours = 2) # Server is in different timezone
 
+    return date_object
 
 
 if __name__ == "__main__":
-    maguy = Maguy()
-
+    maguy = Character("Maguy")
+    fraise = Character("Fraise")
+    celeste = Character("Celeste")
+    dumber = Character("Dumber")
+    pierre = Character("Pierre")
+    
+    characters_dict = {
+        "Maguy":maguy,
+        "Fraise":fraise,
+        "Celeste":celeste,
+        "Dumber":dumber,
+        "Pierre":pierre
+    }
+    
+    characters_to_update = ["Maguy"]
+    cooldown_list = [(datetime.now(),"Fraise"),(datetime.now(),"Celeste"),(datetime.now(),"Dumber"),(datetime.now(),"Pierre")]
 
     while True :
-        cooldown = maguy.gather_loop((2,0))
-       
-        cooldown = maguy.fight_cooking_loop()
+        # cooldown = maguy.fight_cooking_loop()
+
+        character_name = characters_to_update.pop(0)
+
+        cooldown = characters_dict[character_name].gather_loop((2,0)) # Mine copper
+        cooldown = parse_time(cooldown)
+
+        cooldown_list.append((cooldown,character_name))
         
-        print(f"Cooldown {cooldown}")
-        time.sleep(cooldown)
+        cooldown_list = sorted(cooldown_list, key=lambda x:x[0])
+        cooldown, character_name = cooldown_list.pop(0)
+
+        cooldown_seconds = max((cooldown-datetime.now()).total_seconds(),0) # max function in case code running time is greater than cooldown
+        characters_to_update.append(character_name)
+
+        print(f"\n{character_name} : cooldown {cooldown_seconds}")
+        # print(cooldown_list)
+        time.sleep(cooldown_seconds)
 
