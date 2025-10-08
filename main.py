@@ -83,7 +83,7 @@ class Character():
     def update_long(self, response):
         # print(json.dumps(response.json(),indent=6))
         data = None
-        for character in response.json()["data"]:
+        for character in response.json()["data"]["characters"]:
             if character["name"] == self.name:
                 data = character
 
@@ -210,18 +210,31 @@ if __name__ == "__main__":
         "Dumber":dumber,
         "Pierre":pierre
     }
+
+    characters_tasks = {
+        "Maguy":"fight",
+        "Fraise":"gather",
+        "Celeste":"gather",
+        "Dumber":"gather",
+        "Pierre":"fight"
+    }
     
     characters_to_update = ["Maguy"]
     cooldown_list = [(datetime.now(),"Fraise"),(datetime.now(),"Celeste"),(datetime.now(),"Dumber"),(datetime.now(),"Pierre")]
 
     while True :
-        # cooldown = maguy.fight_cooking_loop()
 
         character_name = characters_to_update.pop(0)
 
-        cooldown = characters_dict[character_name].gather_loop((2,0)) # Mine copper
+        match characters_tasks[character_name]:
+            case "gather":
+                cooldown = characters_dict[character_name].gather_loop((2,0)) # Mine copper
+            case "fight":
+                 cooldown = characters_dict[character_name].fight_cooking_loop()
+            case _:
+                print(f"Unknown task : {characters_tasks[character_name]}")
+        
         cooldown = parse_time(cooldown)
-
         cooldown_list.append((cooldown,character_name))
         
         cooldown_list = sorted(cooldown_list, key=lambda x:x[0])
