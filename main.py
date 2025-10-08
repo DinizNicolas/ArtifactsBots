@@ -109,8 +109,7 @@ class Character():
         
         return round(item_count/self.inventory_size*100)
 
-    def fight_cooking_loop(self):
-        fight_loc = (0,1)
+    def fight_cooking_loop(self, fight_loc=(0,1)):
         cooking_loc = (1,1)
         bank_loc = (4,1)
 
@@ -211,12 +210,35 @@ if __name__ == "__main__":
         "Pierre":pierre
     }
 
+    # characters_tasks = {
+    #     "Maguy":"fight",
+    #     "Fraise":"gather",
+    #     "Celeste":"gather",
+    #     "Dumber":"gather",
+    #     "Pierre":"fight"
+    # }
+
+    fight_chicken_task = {
+        "type":"fight",
+        "data":(0,1)
+    }
+
+    fight_yellow_slime_task = {
+        "type":"fight",
+        "data":(4,-1)
+    }
+
+    gather_copper_task = {
+        "type":"gather",
+        "data":(2,0)
+    }
+
     characters_tasks = {
-        "Maguy":"fight",
-        "Fraise":"gather",
-        "Celeste":"gather",
-        "Dumber":"gather",
-        "Pierre":"fight"
+        "Maguy":fight_chicken_task,
+        "Fraise":fight_chicken_task,
+        "Celeste":fight_chicken_task,
+        "Dumber":fight_yellow_slime_task,
+        "Pierre":fight_chicken_task
     }
     
     characters_to_update = ["Maguy"]
@@ -226,11 +248,14 @@ if __name__ == "__main__":
 
         character_name = characters_to_update.pop(0)
 
-        match characters_tasks[character_name]:
+        task_type = characters_tasks[character_name]["type"]
+        task_data = characters_tasks[character_name]["data"]
+
+        match task_type:
             case "gather":
-                cooldown = characters_dict[character_name].gather_loop((2,0)) # Mine copper
+                cooldown = characters_dict[character_name].gather_loop(task_data)
             case "fight":
-                 cooldown = characters_dict[character_name].fight_cooking_loop()
+                 cooldown = characters_dict[character_name].fight_cooking_loop(task_data)
             case _:
                 print(f"Unknown task : {characters_tasks[character_name]}")
         
