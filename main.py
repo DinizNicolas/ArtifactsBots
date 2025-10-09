@@ -33,6 +33,7 @@ class Character():
         self.hp = data["hp"]
         self.inventory_size = data["inventory_max_items"]
         self.inventory = data["inventory"]
+        self.gold = data["gold"]
 
     def get_number_of_inventory_item(self,item_code):
         count = 0
@@ -92,6 +93,7 @@ class Character():
         self.hp = data["hp"]
         self.x = data["x"]
         self.y = data["y"]
+        self.gold = data["gold"]
         
     def update_short(self, response):
         # print(json.dumps(response.json(),indent=6))
@@ -101,6 +103,7 @@ class Character():
         self.hp = data["hp"]
         self.x = data["x"]
         self.y = data["y"]
+        self.gold = data["gold"]
 
     def get_inventory_fullness(self):
         item_count = 0
@@ -119,6 +122,7 @@ class Character():
         move_url = f"{server}/my/{self.name}/action/move"
         use_url = f"{server}/my/{self.name}/action/use"
         bank_url = f"{server}/my/{self.name}/action/bank/deposit/item"
+        bank_gold_url = f"{server}/my/{self.name}/action/bank/deposit/gold"
 
         min_raw_chicken_to_cook = 10
 
@@ -130,6 +134,10 @@ class Character():
                     }
                 print("Moving to bank")
                 response = requests.post(move_url,headers=headers, json=data)
+                self.update_short(response)
+            elif self.gold > 0:
+                print("Depositing all gold")
+                response = requests.post(bank_gold_url,headers=headers, json={"quantity":self.gold})
                 self.update_short(response)
             else:
                 print("Depositing all items")
@@ -238,12 +246,17 @@ if __name__ == "__main__":
         "data":(2,0)
     }
 
+    gather_iron_task = {
+        "type":"gather",
+        "data":(1,7)
+    }
+
     characters_tasks = {
-        "Maguy":fight_chicken_task,
+        "Maguy":gather_iron_task,
         "Fraise":fight_yellow_slime_task,
         "Celeste":fight_chicken_task,
         "Dumber":fight_chicken_task,
-        "Pierre":fight_chicken_task
+        "Pierre":gather_copper_task
     }
     
     characters_to_update = ["Maguy"]
@@ -276,7 +289,7 @@ if __name__ == "__main__":
         cooldown_seconds = max((cooldown-datetime.now()).total_seconds(),0) # max function in case code running time is greater than cooldown
         characters_to_update.append(character_name)
 
-        print(f"{character_name} : cooldown {cooldown_seconds}\n")
+        print(f"\n{character_name} : cooldown {cooldown_seconds}")
         # print(cooldown_list)
         time.sleep(cooldown_seconds)
 
