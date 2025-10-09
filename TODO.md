@@ -30,3 +30,10 @@ Look at what resources are in bank, if not best item to craft is not in equal nu
 - compute if task can be done
     - gather : gathering resource level, map accessibility
     - fight : fight simulation, map accessibility 
+
+# Task handler
+- remove tasks from character task, should be handled by task handler
+
+# Brain
+- make a brain to compute any requirements and path to requierements
+- Task ahndle should be the one generating tasks and asigning them, but the required informations should be computed by brain
