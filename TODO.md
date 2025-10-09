@@ -31,9 +31,9 @@ Look at what resources are in bank, if not best item to craft is not in equal nu
     - gather : gathering resource level, map accessibility
     - fight : fight simulation, map accessibility 
 
-# Task handler
+# Task handler (name idea : TaskMaster)
 - remove tasks from character task, should be handled by task handler
 
-# Brain
+# Brain (name idea : GreyMatter)
 - make a brain to compute any requirements and path to requierements
 - Task ahndle should be the one generating tasks and asigning them, but the required informations should be computed by brain

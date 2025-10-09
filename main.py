@@ -2,9 +2,11 @@ import time
 
 from datetime import datetime, timedelta
 
-from characterClass import Character
-from constants import tasks
+from Character import Character
+from constants import tasksdict
 import config
+
+import tasks
 
 def parse_time(time_string):
     date_object = datetime.strptime(time_string, "%Y-%m-%dT%H:%M:%S.%fZ")
@@ -23,11 +25,11 @@ if __name__ == "__main__":
     }
 
     characters_tasks = {
-        "Maguy":tasks.gather_iron_task,
-        "Fraise":tasks.fight_yellow_slime_task,
-        "Celeste":tasks.fight_chicken_task,
-        "Dumber":tasks.fight_chicken_task,
-        "Pierre":tasks.gather_copper_task
+        "Maguy":tasksdict.gather_iron_task,
+        "Fraise":tasksdict.fight_yellow_slime_task,
+        "Celeste":tasksdict.fight_chicken_task,
+        "Dumber":tasksdict.fight_chicken_task,
+        "Pierre":tasksdict.gather_copper_task
     }
     
     characters_to_update = ["Maguy"]
@@ -45,9 +47,9 @@ if __name__ == "__main__":
 
         match task_type:
             case "gather":
-                cooldown = characters_dict[character_name].gather_loop(task_data)
+                cooldown = tasks.gather_loop(characters_dict[character_name], task_data)
             case "fight":
-                cooldown = characters_dict[character_name].fight_cooking_loop(task_data)
+                cooldown = tasks.fight_cooking_loop(characters_dict[character_name], task_data)
             case _:
                 print(f"Unknown task : {characters_tasks[character_name]}")
         
