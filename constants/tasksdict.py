@@ -1,4 +1,4 @@
-import locations
+import constants.locations as locations
 
 fight_chicken_task = {
         "type":"fight",

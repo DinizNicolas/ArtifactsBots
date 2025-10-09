@@ -26,10 +26,10 @@ if __name__ == "__main__":
 
     characters_tasks = {
         "Maguy":tasksdict.gather_iron_task,
-        "Fraise":tasksdict.fight_yellow_slime_task,
-        "Celeste":tasksdict.fight_chicken_task,
-        "Dumber":tasksdict.fight_chicken_task,
-        "Pierre":tasksdict.gather_copper_task
+        "Fraise":tasksdict.gather_copper_task,
+        "Celeste":tasksdict.gather_copper_task,
+        "Dumber":tasksdict.gather_copper_task,
+        "Pierre":tasksdict.fight_chicken_task
     }
     
     characters_to_update = ["Maguy"]
