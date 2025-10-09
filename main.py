@@ -228,6 +228,11 @@ if __name__ == "__main__":
         "data":(4,-1)
     }
 
+    fight_green_slime_task = {
+        "type":"fight",
+        "data":(3,-2)
+    }
+
     gather_copper_task = {
         "type":"gather",
         "data":(2,0)
@@ -235,14 +240,17 @@ if __name__ == "__main__":
 
     characters_tasks = {
         "Maguy":fight_chicken_task,
-        "Fraise":fight_chicken_task,
+        "Fraise":fight_yellow_slime_task,
         "Celeste":fight_chicken_task,
-        "Dumber":fight_yellow_slime_task,
+        "Dumber":fight_chicken_task,
         "Pierre":fight_chicken_task
     }
     
     characters_to_update = ["Maguy"]
-    cooldown_list = [(datetime.now(),"Fraise"),(datetime.now(),"Celeste"),(datetime.now(),"Dumber"),(datetime.now(),"Pierre")]
+    cooldown_list = [(datetime.now(),"Fraise"),
+                    (datetime.now(),"Celeste"),
+                    (datetime.now(),"Dumber"),
+                    (datetime.now(),"Pierre")]
 
     while True :
 
@@ -268,7 +276,7 @@ if __name__ == "__main__":
         cooldown_seconds = max((cooldown-datetime.now()).total_seconds(),0) # max function in case code running time is greater than cooldown
         characters_to_update.append(character_name)
 
-        print(f"\n{character_name} : cooldown {cooldown_seconds}")
+        print(f"{character_name} : cooldown {cooldown_seconds}\n")
         # print(cooldown_list)
         time.sleep(cooldown_seconds)
 
