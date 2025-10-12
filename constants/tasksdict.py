@@ -24,3 +24,23 @@ gather_iron_task = {
     "type":"gather",
     "data":locations.iron
 }
+
+gather_coal_task = {
+    "type":"gather",
+    "data":locations.coal
+}
+
+gather_sunflower_task = {
+    "type":"gather",
+    "data":locations.sunflower
+}
+
+gather_ash_tree_task = {
+    "type":"gather",
+    "data":locations.ash_tree
+}
+
+gather_gudgeon_task = {
+    "type":"gather",
+    "data":locations.gudgeon
+}
